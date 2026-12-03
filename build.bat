@@ -10,16 +10,18 @@ echo.
 set COMPILER=g++
 where g++ >nul 2>nul
 if %ERRORLEVEL% neq 0 (
-    if exist "C:\MinGW\bin\g++.exe" (
+    if exist "C:\Program Files\CodeBlocks\MinGW\bin\g++.exe" (
+        set COMPILER="C:\Program Files\CodeBlocks\MinGW\bin\g++.exe"
+    ) else if exist "C:\MinGW\bin\g++.exe" (
         set COMPILER="C:\MinGW\bin\g++.exe"
     ) else (
-        echo [ERROR] g++ not found. Please install MinGW and add it to PATH.
+        echo [ERROR] g++ not found. Please install MinGW or Code::Blocks and add it to PATH.
         if "%1" neq "--no-pause" pause
         exit /b 1
     )
 )
 
-%COMPILER% -O2 -I"include" -L"lib" src/*.cpp -lfreeglut -lopengl32 -lglu32 -lwinmm -static-libgcc -static-libstdc++ -o ChronoRun.exe
+%COMPILER% -O2 -static -I"include" -L"lib" src/*.cpp -lfreeglut -lopengl32 -lglu32 -lwinmm -o ChronoRun.exe
 
 if %ERRORLEVEL% equ 0 (
     echo.
