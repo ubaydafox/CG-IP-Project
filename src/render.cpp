@@ -326,6 +326,47 @@ void drawRestartIcon(float cx, float cy) {
     glEnd();
 }
 
+// Dino color swatches (shared by Start & Pause screens + mouse click hit-test)
+static const float SWATCH_W        = 22.f;
+static const float SWATCH_H        = 16.f;
+static const float SWATCH_STEP     = 30.f;
+static const float SWATCH_Y_START  = 188.f;
+static const float SWATCH_Y_PAUSED = 198.f;
+
+static float swatchStartX() {
+    float totalW = THEME_COUNT * SWATCH_STEP - (SWATCH_STEP - SWATCH_W);
+    return WIN_W * 0.5f - totalW * 0.5f;
+}
+
+static void drawThemeSwatches(float y) {
+    float sx = swatchStartX();
+    for (int i = 0; i < THEME_COUNT; ++i) {
+        float x = sx + i * SWATCH_STEP;
+        setColor(THEMES[i].belly); fillRect(x, y, SWATCH_W, 6.f);
+        setColor(THEMES[i].body);  fillRect(x, y + 6.f, SWATCH_W, SWATCH_H - 6.f);
+        if (i == currentTheme) {
+            setColor(inkCol);
+            glLineWidth(2.f);
+            outlineRect(x - 3.f, y - 3.f, SWATCH_W + 6.f, SWATCH_H + 6.f);
+            glLineWidth(1.f);
+        }
+    }
+}
+
+int hitThemeSwatch(float wx, float wy) {
+    if (gState != STATE_START && gState != STATE_PAUSED) return -1;
+    float sy = (gState == STATE_START) ? SWATCH_Y_START : SWATCH_Y_PAUSED;
+    float sx = swatchStartX();
+    for (int i = 0; i < THEME_COUNT; ++i) {
+        float x = sx + i * SWATCH_STEP;
+        if (wx >= x - 3.f && wx <= x + SWATCH_W + 3.f &&
+            wy >= sy - 3.f && wy <= sy + SWATCH_H + 3.f) {
+            return i;
+        }
+    }
+    return -1;
+}
+
 void renderHUD() {
     void* mono = GLUT_BITMAP_9_BY_15;
 
@@ -351,40 +392,34 @@ void renderHUD() {
     if (showHelp) {
         setColor(tone(0.78f));
         drawStrC(WIN_W * 0.5f, 14.f,
-                 std::string("SPACE jump | DOWN duck | T theme: ") + THEMES[currentTheme].name +
-                 " | F filter | N time | S shot | P pause | H hitbox | M sound: " + (soundOn ? "on" : "off"),
+                 std::string("SPACE jump | DOWN duck | ESC/P pause | T/1-5 dino color | F filter | N time | S shot | H hitbox | M sound: ") + (soundOn ? "on" : "off"),
                  GLUT_BITMAP_8_BY_13);
     }
 
     if (gState == STATE_START) {
-        drawPanel(WIN_W * 0.5f, 256.f, 560.f, 152.f);
+        drawPanel(WIN_W * 0.5f, 256.f, 560.f, 158.f);
         setColor(inkCol);
-        drawPixelTextC(WIN_W * 0.5f, 292.f, "CHRONO RUN : DN DASH", 4.f);
+        drawPixelTextC(WIN_W * 0.5f, 294.f, "CHRONO RUN : DN DASH", 4.f);
         setColor(tone(0.85f));
-        drawStrC(WIN_W * 0.5f, 262.f, "Press SPACE to start", mono);
+        drawStrC(WIN_W * 0.5f, 264.f, "Press SPACE to start", mono);
         setColor(tone(0.65f));
-        drawStrC(WIN_W * 0.5f, 240.f, "Jump over cones, barriers & bollards  -  Duck under high drones", GLUT_BITMAP_8_BY_13);
+        drawStrC(WIN_W * 0.5f, 242.f, "Jump over cones, barriers & bollards  -  Duck under high drones", GLUT_BITMAP_8_BY_13);
         setColor(curBodyCol);
-        drawStrC(WIN_W * 0.5f, 216.f, std::string("Dino Theme [T]: ") + THEMES[currentTheme].name, mono);
-
-        // theme swatches, current one outlined
-        float sx = WIN_W * 0.5f - THEME_COUNT * 22.f * 0.5f + 3.f;
-        for (int i = 0; i < THEME_COUNT; ++i) {
-            float x = sx + i * 22.f;
-            setColor(THEMES[i].belly); fillRect(x, 191.f, 16.f, 5.f);
-            setColor(THEMES[i].body);  fillRect(x, 196.f, 16.f, 9.f);
-            if (i == currentTheme) { setColor(inkCol); outlineRect(x - 2.f, 189.f, 20.f, 18.f); }
-        }
+        drawStrC(WIN_W * 0.5f, 216.f, std::string("Dino Color [T / 1-5 / Click]: ") + THEMES[currentTheme].name, mono);
+        drawThemeSwatches(SWATCH_Y_START);
 
         setColor(tone(0.60f));
         drawStrC(WIN_W * 0.5f, 50.f, "Nahdiul Islam Rony (231-115-069)  &  Abu Ubayda (231-115-080)", GLUT_BITMAP_8_BY_13);
         drawStrC(WIN_W * 0.5f, 32.f, "CSE-402 CG & IP Lab  |  Lecturer: Shrabanti Chowdhury  |  Section B", GLUT_BITMAP_8_BY_13);
     } else if (gState == STATE_PAUSED) {
-        drawPanel(WIN_W * 0.5f, 277.f, 340.f, 82.f);
+        drawPanel(WIN_W * 0.5f, 254.f, 460.f, 148.f);
         setColor(inkCol);
-        drawPixelTextC(WIN_W * 0.5f, 272.f, "PAUSED", 5.f);
-        setColor(tone(0.70f));
-        drawStrC(WIN_W * 0.5f, 246.f, "Press P to resume", mono);
+        drawPixelTextC(WIN_W * 0.5f, 282.f, "PAUSED", 5.f);
+        setColor(tone(0.75f));
+        drawStrC(WIN_W * 0.5f, 256.f, "ESC / P to resume  |  R restart  |  Q quit", mono);
+        setColor(curBodyCol);
+        drawStrC(WIN_W * 0.5f, 228.f, std::string("Dino Color [T / 1-5 / Click]: ") + THEMES[currentTheme].name, mono);
+        drawThemeSwatches(SWATCH_Y_PAUSED);
     } else if (gState == STATE_GAME_OVER) {
         drawPanel(WIN_W * 0.5f, 261.f, 440.f, 150.f);
         setColor(inkCol);

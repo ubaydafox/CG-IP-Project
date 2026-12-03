@@ -13,3 +13,4 @@ void renderHitboxes();
 void drawRestartIcon(float cx, float cy);
 void renderHUD();
 void display();
+int  hitThemeSwatch(float wx, float wy);

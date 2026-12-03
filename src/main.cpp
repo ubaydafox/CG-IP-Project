@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
 
     std::cout << "CHRONO RUN: DN DASH v3.0 - CSE-402 CG & IP Lab\n"
               << "Nahdiul Islam Rony (231-115-069) & Abu Ubayda (231-115-080)\n"
-              << "Controls: SPACE/UP jump | DOWN duck | P pause | R restart | H hitbox | M sound | ESC quit\n"
+              << "Controls: SPACE/UP jump | DOWN duck | ESC/P pause | T/1-5 dino color | R restart | H hitbox | M sound | Q quit\n"
               << "Mouse:    left click jump | right click (hold) duck\n";
 
     glutMainLoop();

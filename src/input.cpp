@@ -40,11 +40,28 @@ void releaseJump() {
     if (!grounded && rVY > 4.f) rVY *= 0.55f;       // variable jump height
 }
 
+// Game viewport (the 1000x450 area), centered inside the window
+int gVpX = 0, gVpY = 0, gVpW = WIN_W, gVpH = WIN_H;
+
 void keyDown(unsigned char k, int, int) {
-    if (k == 27) { saveHighScore(); exit(0); }
+    if (k == 27 || k == 'p' || k == 'P') {          // ESC or P toggles pause
+        if (gState == STATE_PLAYING)     { gState = STATE_PAUSED;  glutPostRedisplay(); }
+        else if (gState == STATE_PAUSED) { gState = STATE_PLAYING; glutPostRedisplay(); }
+        return;
+    }
+    if ((k == 'q' || k == 'Q') && gState != STATE_PLAYING) {
+        saveHighScore();
+        exit(0);
+    }
     if (k == ' ') { doJump(); return; }
     if (k == 't' || k == 'T') {
         currentTheme = (currentTheme + 1) % THEME_COUNT;
+        glutPostRedisplay();
+        return;
+    }
+    if (k >= '1' && k <= '0' + THEME_COUNT) {       // 1-5 picks dino color directly
+        currentTheme = k - '1';
+        glutPostRedisplay();
         return;
     }
     if (k == 'n' || k == 'N') {
@@ -61,11 +78,6 @@ void keyDown(unsigned char k, int, int) {
         glutPostRedisplay();
         return;
     }
-    if (k == 'p' || k == 'P') {
-        if (gState == STATE_PLAYING) gState = STATE_PAUSED;
-        else if (gState == STATE_PAUSED) gState = STATE_PLAYING;
-        return;
-    }
     if (k == 'r' || k == 'R') { resetGame(); return; }
     if (k == 'h' || k == 'H') { showHB = !showHB; return; }
     if (k == 'm' || k == 'M') { soundOn = !soundOn; if (!soundOn) PlaySoundA(NULL, NULL, 0); return; }
@@ -78,6 +90,13 @@ void keyUp(unsigned char k, int, int) {
 void specialDown(int k, int, int) {
     if (k == GLUT_KEY_UP) doJump();
     else if (k == GLUT_KEY_DOWN) startDuck();
+    else if (k == GLUT_KEY_LEFT && (gState == STATE_START || gState == STATE_PAUSED)) {
+        currentTheme = (currentTheme + THEME_COUNT - 1) % THEME_COUNT;
+        glutPostRedisplay();
+    } else if (k == GLUT_KEY_RIGHT && (gState == STATE_START || gState == STATE_PAUSED)) {
+        currentTheme = (currentTheme + 1) % THEME_COUNT;
+        glutPostRedisplay();
+    }
 }
 
 void specialUp(int k, int, int) {
@@ -85,17 +104,29 @@ void specialUp(int k, int, int) {
     if (k == GLUT_KEY_UP) releaseJump();
 }
 
-// Mouse / touchscreen laptop: left click = jump, right click (hold) = duck
-void mouseCB(int button, int st, int, int) {
+// Mouse / touchscreen laptop: click color swatches on Start/Pause, or left click = jump, right click (hold) = duck
+void mouseCB(int button, int st, int mx, int my) {
     if (button == GLUT_LEFT_BUTTON) {
-        if (st == GLUT_DOWN) doJump(); else releaseJump();
+        if (st == GLUT_DOWN) {
+            if ((gState == STATE_START || gState == STATE_PAUSED) && gVpW > 0 && gVpH > 0) {
+                int winH = glutGet(GLUT_WINDOW_HEIGHT);
+                float wx = (mx - gVpX) * ((float)WIN_W / (float)gVpW);
+                float wy = ((winH - my) - gVpY) * ((float)WIN_H / (float)gVpH);
+                int idx = hitThemeSwatch(wx, wy);
+                if (idx >= 0) {
+                    currentTheme = idx;
+                    glutPostRedisplay();
+                    return;
+                }
+            }
+            if (gState != STATE_PAUSED) doJump();
+        } else {
+            releaseJump();
+        }
     } else if (button == GLUT_RIGHT_BUTTON) {
         if (st == GLUT_DOWN) startDuck(); else ducking = false;
     }
 }
-
-// Game viewport (the 1000x450 area), centered inside the window
-int gVpX = 0, gVpY = 0, gVpW = WIN_W, gVpH = WIN_H;
 
 void reshape(int w, int h) {
     if (w < 1) w = 1;

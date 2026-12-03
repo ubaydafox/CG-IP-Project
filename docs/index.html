@@ -256,8 +256,12 @@ const THEMES = [
   { name: "NEON CYBER",     body: [0.66, 0.33, 0.97], belly: [0.93, 0.28, 0.60], eye: [0.10, 0.12, 0.16] },
   { name: "OBSIDIAN GOLD",  body: [0.24, 0.28, 0.35], belly: [0.96, 0.62, 0.04], eye: [0.90, 0.20, 0.20] }
 ];
-let currentTheme = 0;
-function cycleTheme() { currentTheme = (currentTheme + 1) % THEMES.length; }
+let currentTheme = Math.max(0, Math.min(THEMES.length - 1, +(localStorage.getItem("cr_theme") || 0)));
+function setTheme(idx) {
+  currentTheme = ((idx % THEMES.length) + THEMES.length) % THEMES.length;
+  localStorage.setItem("cr_theme", currentTheme);
+}
+function cycleTheme(delta = 1) { setTheme(currentTheme + delta); }
 
 
 // ---------------------------------------------------------------- helpers
@@ -544,6 +548,42 @@ function drawRestartIcon(cx, cy) {
   fill(inkCol); poly([ex - 7, ey + 2, ex + 5, ey + 6, ex + 3, ey - 7]);
 }
 
+const SWATCH_W = 26, SWATCH_H = 18, SWATCH_STEP = 34;
+const SWATCH_Y_START = 166, SWATCH_Y_PAUSED = 192;
+function swatchStartX() {
+  return W / 2 - (THEMES.length * SWATCH_STEP - (SWATCH_STEP - SWATCH_W)) / 2;
+}
+function drawPanel(cx, cy, w, h) {
+  ctx.fillStyle = `rgba(${(bgCol[0] * 255) | 0},${(bgCol[1] * 255) | 0},${(bgCol[2] * 255) | 0},0.90)`;
+  ctx.fillRect(cx - w / 2, H - (cy + h / 2), w, h);
+  ctx.strokeStyle = css(tone01(0.25)); ctx.lineWidth = 2;
+  ctx.strokeRect(cx - w / 2, H - (cy + h / 2), w, h);
+}
+function drawThemeSwatches(y) {
+  const sx = swatchStartX();
+  for (let i = 0; i < THEMES.length; i++) {
+    const x = sx + i * SWATCH_STEP;
+    fill(THEMES[i].belly); rect(x, y, SWATCH_W, 6);
+    fill(THEMES[i].body);  rect(x, y + 6, SWATCH_W, SWATCH_H - 6);
+    if (i === currentTheme) {
+      ctx.strokeStyle = css(inkCol); ctx.lineWidth = 2;
+      ctx.strokeRect(x - 3, H - (y + SWATCH_H + 3), SWATCH_W + 6, SWATCH_H + 6);
+    }
+  }
+}
+function hitThemeSwatch(clientX, clientY) {
+  if (state !== "start" && state !== "paused") return -1;
+  const wx = (clientX * dpr - offX) / scale;
+  const wy = H - (clientY * dpr - offY) / scale;
+  const sy = state === "start" ? SWATCH_Y_START : SWATCH_Y_PAUSED;
+  const sx = swatchStartX();
+  for (let i = 0; i < THEMES.length; i++) {
+    const x = sx + i * SWATCH_STEP;
+    if (wx >= x - 5 && wx <= x + SWATCH_W + 5 && wy >= sy - 5 && wy <= sy + SWATCH_H + 5) return i;
+  }
+  return -1;
+}
+
 function renderHUD() {
   const hi = "HI " + String(highScore).padStart(5, "0"), cur = String(score | 0).padStart(5, "0");
   fill(tone01(0.7)); text(hi, W - 110, H - 40, 18, "right");
@@ -552,17 +592,25 @@ function renderHUD() {
 
   const mid = W / 2;
   if (state === "start") {
-    fill(inkCol);       text("CHRONO RUN : DN DASH", mid, 300, 30, "center", "Georgia, serif");
-    fill(tone01(0.8));  text(isTouch ? "Tap to start" : "Press SPACE to start", mid, 265, 18, "center");
-    fill(tone01(0.6));  text("Jump over cones, barriers & bollards  -  Duck under high drones", mid, 238, 13, "center");
-    fill(inkCol);       text("Made by - Ubayda & Rony", mid, 200, 16, "center");
+    drawPanel(mid, 246, 560, 190);
+    fill(inkCol);       text("CHRONO RUN : DN DASH", mid, 306, 30, "center", "Georgia, serif");
+    fill(tone01(0.8));  text(isTouch ? "Tap to start" : "Press SPACE to start", mid, 272, 18, "center");
+    fill(tone01(0.6));  text("Jump over cones, barriers & bollards  -  Duck under high drones", mid, 246, 13, "center");
+    fill(THEMES[currentTheme].body);
+    text((isTouch ? "Dino Color (tap swatch): " : "Dino Color [T / 1-5 / Click]: ") + THEMES[currentTheme].name, mid, 200, 15, "center");
+    drawThemeSwatches(SWATCH_Y_START);
+    fill(inkCol);       text("Made by - Ubayda & Rony", mid, 126, 15, "center");
     fill(tone01(0.5));
     text("Nahdiul Islam Rony (231-115-069)  &  Abu Ubayda (231-115-080)", mid, 50, 12, "center");
     text("CSE-402 CG & IP Lab  |  Lecturer: Shrabanti Chowdhury  |  Section B", mid, 32, 12, "center");
   } else if (state === "paused") {
-    fill(inkCol);      text("P A U S E D", mid, 280, 28, "center", "Georgia, serif");
-    fill(tone01(0.6)); text(isTouch ? "Tap to resume" : "Press P to resume", mid, 250, 16, "center");
-    fill(tone01(0.6)); text("Made by - Ubayda & Rony", mid, 215, 13, "center");
+    drawPanel(mid, 248, 480, 166);
+    fill(inkCol);      text("P A U S E D", mid, 294, 28, "center", "Georgia, serif");
+    fill(tone01(0.7)); text(isTouch ? "Tap outside to resume" : "Press ESC or P to resume  |  R to restart", mid, 262, 15, "center");
+    fill(THEMES[currentTheme].body);
+    text((isTouch ? "Dino Color (tap swatch): " : "Dino Color [T / 1-5 / Click]: ") + THEMES[currentTheme].name, mid, 226, 15, "center");
+    drawThemeSwatches(SWATCH_Y_PAUSED);
+    fill(tone01(0.6)); text("Made by - Ubayda & Rony", mid, 138, 13, "center");
   } else if (state === "over") {
     fill(inkCol);      text("G A M E   O V E R", mid, 300, 28, "center", "Georgia, serif");
     drawRestartIcon(mid, 262);
@@ -571,7 +619,7 @@ function renderHUD() {
     fill(tone01(0.6)); text("Made by - Ubayda & Rony", mid, 172, 13, "center");
   } else if (!isTouch) {
     fill(tone01(0.5));
-    text("SPACE/UP jump   DOWN duck   P pause   R restart   H hitbox   M sound: " + (soundOn ? "on" : "off"), mid, 12, 12, "center");
+    text("SPACE/UP jump   DOWN duck   ESC/P pause   T/1-5 dino color   R restart   H hitbox   M sound: " + (soundOn ? "on" : "off"), mid, 12, 12, "center");
   }
 }
 
@@ -706,9 +754,13 @@ function toggleSound() { soundOn = !soundOn; localStorage.setItem("cr_sound", so
 addEventListener("keydown", e => {
   if (e.repeat) return;
   const k = e.key;
-  if (k === " " || k === "ArrowUp") { e.preventDefault(); doJump(); }
+  if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); togglePause(); }
+  else if (k === " " || k === "ArrowUp") { e.preventDefault(); doJump(); }
   else if (k === "ArrowDown") { e.preventDefault(); startDuck(); }
-  else if (k === "p" || k === "P") togglePause();
+  else if ((k === "ArrowLeft" || k === "ArrowRight") && (state === "start" || state === "paused")) {
+    e.preventDefault(); cycleTheme(k === "ArrowRight" ? 1 : -1);
+  }
+  else if (k >= "1" && k <= String(THEMES.length)) setTheme(Number(k) - 1);
   else if (k === "r" || k === "R") { ensureAudio(); resetGame(); }
   else if (k === "h" || k === "H") showHB = !showHB;
   else if (k === "m" || k === "M") toggleSound();
@@ -737,6 +789,8 @@ cv.addEventListener("touchstart", e => {
     if (hit(buttons.pause, x, y)) { togglePause(); continue; }
     if (hit(buttons.sound, x, y)) { toggleSound(); continue; }
     if (hit(buttons.skin,  x, y)) { cycleTheme(); continue; }
+    const sw = hitThemeSwatch(t.clientX, t.clientY);
+    if (sw >= 0) { setTheme(sw); continue; }
     if (state === "playing" && hit(buttons.duck, x, y)) { duckTouch = t.identifier; startDuck(); continue; }
     if (state === "start") tryFullscreenLandscape();
     jumpTouch = t.identifier; doJump();
@@ -752,8 +806,14 @@ function touchEnd(e) {
 cv.addEventListener("touchend", touchEnd, { passive: false });
 cv.addEventListener("touchcancel", touchEnd, { passive: false });
 
-// Mouse (desktop browsers): left click = jump, right click hold = duck
-cv.addEventListener("mousedown", e => { if (e.button === 0) doJump(); else if (e.button === 2) startDuck(); });
+// Mouse (desktop browsers): click color swatches on Start/Pause, left click = jump, right click hold = duck
+cv.addEventListener("mousedown", e => {
+  if (e.button === 0) {
+    const sw = hitThemeSwatch(e.clientX, e.clientY);
+    if (sw >= 0) { setTheme(sw); return; }
+    if (state !== "paused") doJump();
+  } else if (e.button === 2) startDuck();
+});
 cv.addEventListener("mouseup",   e => { if (e.button === 0) releaseJump(); else if (e.button === 2) ducking = false; });
 cv.addEventListener("contextmenu", e => e.preventDefault());
 
