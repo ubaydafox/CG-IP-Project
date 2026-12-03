@@ -17,12 +17,87 @@
     margin: 0; height: 100%; overflow: hidden; background: #f7f7f7;
     touch-action: none; -webkit-user-select: none; user-select: none;
     -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+    font-family: "Courier New", monospace;
   }
   canvas { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; }
+  #lbBtn {
+    position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 15; padding: 6px 12px; border-radius: 6px;
+    border: 1.5px solid var(--border, rgba(84,84,84,0.35));
+    background: var(--card, rgba(247,247,247,0.88));
+    color: var(--ink, #545454); font: bold 12px "Courier New", monospace;
+    cursor: pointer; backdrop-filter: blur(4px);
+  }
+  #lbBtn:hover { opacity: 0.85; }
+  #scoreModal {
+    position: fixed; inset: 0; z-index: 30; display: none;
+    align-items: center; justify-content: center; padding: 14px;
+    background: rgba(15, 18, 26, 0.55); backdrop-filter: blur(3px);
+    touch-action: auto; -webkit-user-select: text; user-select: text;
+  }
+  #scoreModal.open { display: flex; }
+  .modal-card {
+    width: 100%; max-width: 390px; max-height: 90vh; overflow-y: auto;
+    background: var(--card, #f7f7f7); color: var(--ink, #333);
+    border: 2px solid var(--border, rgba(84,84,84,0.45));
+    border-radius: 10px; padding: 18px 20px; box-sizing: border-box;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.3); text-align: center;
+  }
+  .modal-title { font: bold 22px Georgia, serif; letter-spacing: 2px; margin: 0 0 6px; }
+  .modal-score { font-size: 16px; font-weight: bold; margin: 4px 0 12px; }
+  .modal-badge {
+    display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px;
+    background: var(--accent, #009ee0); color: #fff; margin-left: 6px; vertical-align: middle;
+  }
+  .save-form { display: flex; gap: 8px; margin: 10px 0 6px; }
+  .save-form input {
+    flex: 1; min-width: 0; padding: 9px 10px; border-radius: 6px;
+    border: 1.5px solid var(--border, rgba(84,84,84,0.45));
+    background: var(--input-bg, #fff); color: var(--ink, #222);
+    font: bold 14px "Courier New", monospace; outline: none;
+  }
+  .save-form input:focus { border-color: var(--accent, #009ee0); }
+  .btn {
+    padding: 9px 14px; border-radius: 6px; border: 1.5px solid var(--border, rgba(84,84,84,0.45));
+    font: bold 13px "Courier New", monospace; cursor: pointer;
+    background: transparent; color: var(--ink, #333);
+  }
+  .btn-primary { background: var(--accent, #009ee0); border-color: var(--accent, #009ee0); color: #fff; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .modal-msg { min-height: 18px; font-size: 12px; margin: 6px 0 10px; opacity: 0.85; }
+  .modal-actions { display: flex; justify-content: center; gap: 10px; margin-bottom: 12px; }
+  .lb-head { font-size: 12px; font-weight: bold; letter-spacing: 1px; opacity: 0.7; margin: 8px 0 6px; text-transform: uppercase; }
+  .lb-list { list-style: none; margin: 0; padding: 0; text-align: left; font-size: 13px; }
+  .lb-list li {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 5px 8px; border-bottom: 1px dashed var(--border, rgba(84,84,84,0.22));
+  }
+  .lb-list li.me { background: rgba(0, 158, 224, 0.14); border-radius: 4px; font-weight: bold; }
+  .lb-rank { width: 28px; opacity: 0.65; }
+  .lb-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-right: 8px; }
+  .lb-val  { font-weight: bold; }
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
+<button id="lbBtn" type="button" title="Global Leaderboard [L]">TOP SCORES</button>
+<div id="scoreModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <h2 id="modalTitle" class="modal-title">GAME OVER</h2>
+    <div id="modalScore" class="modal-score"></div>
+    <form id="saveForm" class="save-form">
+      <input id="playerName" type="text" maxlength="20" placeholder="Enter your name" autocomplete="nickname" required>
+      <button id="saveBtn" class="btn btn-primary" type="submit">Save</button>
+    </form>
+    <div id="modalMsg" class="modal-msg"></div>
+    <div class="modal-actions">
+      <button id="playAgainBtn" class="btn btn-primary" type="button">Play Again</button>
+      <button id="closeModalBtn" class="btn" type="button">Close</button>
+    </div>
+    <div class="lb-head">Global Leaderboard (Vercel)</div>
+    <ul id="lbList" class="lb-list"></ul>
+  </div>
+</div>
 <script>
 /*
   CHRONO RUN: DN DASH - Mobile / Web edition
@@ -278,7 +353,7 @@ let bgCol = [0.97, 0.97, 0.97], inkCol = [0.33, 0.33, 0.33], nightF = 0, phase =
 const rX = 100;
 let rY = GROUND_Y, rVY = 0, runAnim = 0, grounded = true, ducking = false;
 let gameSpeed = BASE_SPEED, score = 0, cycleT = 0, lastMile = 0, blinkTimer = 0;
-let highScore = +(localStorage.getItem("cr_hi") || 0);
+let highScore = 0, serverBest = 0, leaderboard = [], lastPlayerName = "", savedEntryId = null, modalOpen = false;
 let spawnAcc = 0, nextSpawn = 400, showHB = false;
 let obstacles = [], particles = [], clouds = [], dashes = [], bumps = [], stars = [], farB = [], nearB = [];
 
@@ -325,10 +400,11 @@ function initWorld() {
   stars  = []; for (let i = 0; i < 45; i++) stars.push({ x: rand(0, W), y: rand(240, H - 50), tw: rand(0, 10) });
 }
 function resetGame() {
+  closeScoreModal();
   obstacles = []; particles = [];
   rY = GROUND_Y; rVY = 0; grounded = true; ducking = false; runAnim = 0;
   gameSpeed = BASE_SPEED; score = 0; cycleT = 0; lastMile = 0; blinkTimer = 0;
-  spawnAcc = 0; nextSpawn = 400;
+  spawnAcc = 0; nextSpawn = 400; savedEntryId = null;
   state = "playing";
 }
 function spawnDust(x, y, n) {
@@ -634,6 +710,7 @@ function layoutButtons() {
   buttons = {
     duck:  { x: pad + r,             y: by, r, label: "DUCK" },
     jump:  { x: cv.width - pad - r,  y: by, r, label: "JUMP" },
+    lb:    { x: cv.width / 2 - s * 3.8, y: pad + s, r: s, label: "TOP" },
     pause: { x: cv.width / 2 - s * 1.4, y: pad + s, r: s, label: state === "paused" ? ">" : "II" },
     sound: { x: cv.width / 2 + s * 1.4, y: pad + s, r: s, label: soundOn ? "SND" : "OFF" },
     skin:  { x: cv.width / 2 + s * 3.8, y: pad + s, r: s, label: "SKIN" },
@@ -662,6 +739,7 @@ const hit = (b, x, y) => b && (x - b.x) ** 2 + (y - b.y) ** 2 <= (b.r * 1.15) **
 function render() {
   updatePalette();
   document.body.style.background = css(bgCol);
+  syncModalColors();
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.fillStyle = css(bgCol); ctx.fillRect(0, 0, cv.width, cv.height);
 
@@ -729,9 +807,10 @@ function update(dt) {
     o.x -= gameSpeed * dt; o.anim += dt / 60;
     if (aabb(rb, obstBox(o))) {
       state = "over"; sfx.over();
-      localStorage.setItem("cr_hi", highScore);
+      const finalScore = score | 0;
       for (let k = 0; k < 14; k++)
         particles.push({ x: rX + 30, y: rY + 40, vx: rand(-3, 3), vy: rand(-1, 4), life: 1, decay: rand(0.02, 0.04), size: rand(3, 5) });
+      setTimeout(() => { if (state === "over") openScoreModal(true, finalScore); }, 260);
       break;
     }
   }
@@ -739,22 +818,160 @@ function update(dt) {
   updateParticles(dt);
 }
 
+// ---------------------------------------------------------------- Vercel leaderboard & popup modal
+const modalEl      = document.getElementById("scoreModal");
+const modalTitleEl = document.getElementById("modalTitle");
+const modalScoreEl = document.getElementById("modalScore");
+const saveFormEl   = document.getElementById("saveForm");
+const nameInputEl  = document.getElementById("playerName");
+const saveBtnEl    = document.getElementById("saveBtn");
+const modalMsgEl   = document.getElementById("modalMsg");
+const lbListEl     = document.getElementById("lbList");
+const lbBtnEl      = document.getElementById("lbBtn");
+const playAgainEl  = document.getElementById("playAgainBtn");
+const closeModalEl = document.getElementById("closeModalBtn");
+let pendingScore   = 0;
+
+function syncModalColors() {
+  const root = document.documentElement.style;
+  root.setProperty("--card", css(bgCol));
+  root.setProperty("--ink", css(inkCol));
+  root.setProperty("--border", css(tone01(0.35)));
+  root.setProperty("--accent", css(THEMES[currentTheme].body));
+  root.setProperty("--input-bg", nightF > 0.5 ? "#181b24" : "#ffffff");
+  lbBtnEl.style.display = (state === "playing" || isTouch) ? "none" : "block";
+}
+
+function renderLeaderboardList() {
+  lbListEl.innerHTML = "";
+  if (!leaderboard.length) {
+    const li = document.createElement("li");
+    li.textContent = "No scores saved on Vercel yet. Be the first!";
+    li.style.justifyContent = "center"; li.style.opacity = "0.7";
+    lbListEl.appendChild(li);
+    return;
+  }
+  leaderboard.slice(0, 8).forEach((entry, idx) => {
+    const li = document.createElement("li");
+    if (savedEntryId && entry.id === savedEntryId) li.className = "me";
+    const r = document.createElement("span"); r.className = "lb-rank"; r.textContent = `#${idx + 1}`;
+    const n = document.createElement("span"); n.className = "lb-name"; n.textContent = entry.name;
+    const s = document.createElement("span"); s.className = "lb-val";  s.textContent = String(entry.score).padStart(5, "0");
+    li.append(r, n, s);
+    lbListEl.appendChild(li);
+  });
+}
+
+async function loadLeaderboard() {
+  try {
+    const res = await fetch("/api/scores", { cache: "no-store" });
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.scores)) {
+      leaderboard = data.scores;
+      serverBest = Number(data.highScore) || 0;
+      if (serverBest > highScore) highScore = serverBest;
+      if (modalOpen) renderLeaderboardList();
+    }
+  } catch (e) {}
+}
+
+function openScoreModal(isGameOver, finalScore = 0) {
+  modalOpen = true;
+  pendingScore = finalScore;
+  syncModalColors();
+  modalTitleEl.textContent = isGameOver ? "GAME OVER" : "LEADERBOARD";
+  if (isGameOver) {
+    const isRecord = finalScore > 0 && finalScore > serverBest;
+    modalScoreEl.innerHTML = `SCORE: ${String(finalScore).padStart(5, "0")}` +
+      (isRecord ? `<span class="modal-badge">NEW RECORD</span>` : "");
+    modalScoreEl.style.display = "block";
+    const canSave = finalScore >= 1 && !savedEntryId;
+    saveFormEl.style.display = canSave ? "flex" : "none";
+    saveBtnEl.disabled = false; saveBtnEl.textContent = "Save";
+    nameInputEl.value = lastPlayerName;
+    modalMsgEl.textContent = finalScore < 1 ? "Score at least 1 point to save to Vercel." : "";
+    playAgainEl.style.display = "inline-block";
+    closeModalEl.textContent = "Close";
+  } else {
+    modalScoreEl.style.display = "none";
+    saveFormEl.style.display = "none";
+    modalMsgEl.textContent = "";
+    playAgainEl.style.display = "none";
+    closeModalEl.textContent = "Close";
+  }
+  renderLeaderboardList();
+  modalEl.classList.add("open");
+  loadLeaderboard();
+  if (isGameOver && finalScore >= 1 && !savedEntryId && !isTouch) {
+    setTimeout(() => nameInputEl.focus(), 40);
+  }
+}
+
+function closeScoreModal() {
+  modalOpen = false;
+  modalEl.classList.remove("open");
+  nameInputEl.blur();
+}
+
+saveFormEl.addEventListener("submit", async e => {
+  e.preventDefault();
+  const name = nameInputEl.value.trim();
+  if (!name) { modalMsgEl.textContent = "Please enter your name."; nameInputEl.focus(); return; }
+  lastPlayerName = name;
+  saveBtnEl.disabled = true; saveBtnEl.textContent = "Saving...";
+  modalMsgEl.textContent = "Saving score to Vercel...";
+  try {
+    const res = await fetch("/api/scores", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, score: pendingScore, theme: THEMES[currentTheme].name }),
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data?.error || "Save failed");
+    savedEntryId = data.entry?.id || "saved";
+    leaderboard = Array.isArray(data.scores) ? data.scores : leaderboard;
+    serverBest = Number(data.highScore) || serverBest;
+    if (serverBest > highScore) highScore = serverBest;
+    saveFormEl.style.display = "none";
+    modalMsgEl.textContent = data.rank ? `Saved to Vercel! Global Rank #${data.rank}` : "Saved to Vercel!";
+    renderLeaderboardList();
+  } catch (err) {
+    saveBtnEl.disabled = false; saveBtnEl.textContent = "Save";
+    modalMsgEl.textContent = err.message || "Could not reach Vercel server.";
+  }
+});
+
+playAgainEl.addEventListener("click", () => { ensureAudio(); resetGame(); });
+closeModalEl.addEventListener("click", () => closeScoreModal());
+lbBtnEl.addEventListener("click", () => openScoreModal(false));
+modalEl.addEventListener("mousedown", e => e.stopPropagation());
+modalEl.addEventListener("touchstart", e => e.stopPropagation());
+
 // ---------------------------------------------------------------- input
 function doJump() {
   ensureAudio();
+  if (modalOpen) return;
   if (state === "start" || state === "over") { resetGame(); return; }
   if (state === "paused") { state = "playing"; return; }
   if (state === "playing" && grounded) { rVY = JUMP_FORCE; grounded = false; sfx.jump(); }
 }
 function releaseJump() { if (!grounded && rVY > 4) rVY *= 0.55; }
-function startDuck() { if (state !== "playing") return; if (!ducking && grounded) sfx.duck(); ducking = true; }
-function togglePause() { if (state === "playing") state = "paused"; else if (state === "paused") state = "playing"; }
+function startDuck() { if (state !== "playing" || modalOpen) return; if (!ducking && grounded) sfx.duck(); ducking = true; }
+function togglePause() { if (modalOpen) return; if (state === "playing") state = "paused"; else if (state === "paused") state = "playing"; }
 function toggleSound() { soundOn = !soundOn; localStorage.setItem("cr_sound", soundOn ? "1" : "0"); ensureAudio(); }
 
 addEventListener("keydown", e => {
+  if (modalOpen) {
+    if (e.key === "Escape") { e.preventDefault(); closeScoreModal(); return; }
+    if (document.activeElement === nameInputEl) return;   // let user type freely
+    if (e.key === " " || e.key === "r" || e.key === "R") { e.preventDefault(); ensureAudio(); resetGame(); }
+    return;
+  }
   if (e.repeat) return;
   const k = e.key;
   if (k === "Escape" || k === "p" || k === "P") { e.preventDefault(); togglePause(); }
+  else if (k === "l" || k === "L") { if (state !== "playing") openScoreModal(false); }
   else if (k === " " || k === "ArrowUp") { e.preventDefault(); doJump(); }
   else if (k === "ArrowDown") { e.preventDefault(); startDuck(); }
   else if ((k === "ArrowLeft" || k === "ArrowRight") && (state === "start" || state === "paused")) {
@@ -786,6 +1003,7 @@ cv.addEventListener("touchstart", e => {
   layoutButtons();
   for (const t of e.changedTouches) {
     const x = t.clientX * dpr, y = t.clientY * dpr;
+    if (hit(buttons.lb,    x, y)) { if (state !== "playing") openScoreModal(false); continue; }
     if (hit(buttons.pause, x, y)) { togglePause(); continue; }
     if (hit(buttons.sound, x, y)) { toggleSound(); continue; }
     if (hit(buttons.skin,  x, y)) { cycleTheme(); continue; }
@@ -830,7 +1048,7 @@ function loop(now) {
   render();
   requestAnimationFrame(loop);
 }
-resize(); initWorld(); requestAnimationFrame(loop);
+resize(); initWorld(); loadLeaderboard(); requestAnimationFrame(loop);
 </script>
 </body>
 </html>
