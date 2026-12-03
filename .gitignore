@@ -1,6 +1,7 @@
 # Compiled output
 *.o
 *.obj
+*.res
 bin/
 obj/
 

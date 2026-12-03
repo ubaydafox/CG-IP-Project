@@ -75,6 +75,9 @@
 		<Unit filename="src/main.cpp" />
 		<Unit filename="src/render.cpp" />
 		<Unit filename="src/render.h" />
+		<Unit filename="src/resource.rc">
+			<Option compilerVar="WINDRES" />
+		</Unit>
 		<Unit filename="src/sprites.cpp" />
 		<Unit filename="src/sprites.h" />
 		<Unit filename="src/state.cpp" />
