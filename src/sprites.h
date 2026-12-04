@@ -13,14 +13,13 @@ struct ThemeColors {
 };
 
 // ============================================================================
-// Sprite array extern declarations
+// Sprite array extern declarations (compact 40x34 standing, 42x18 ducking)
 // ============================================================================
-extern const char* DINO_RUN_A[37];
-extern const char* DINO_RUN_B[37];
-extern const char* DINO_JUMP[37];
-extern const char* DINO_CRASH[37];
-extern const char* DINO_DUCK_A[19];
-extern const char* DINO_DUCK_B[19];
+extern const char* DINO_RUN[4][34];
+extern const char* DINO_JUMP[34];
+extern const char* DINO_CRASH[34];
+extern const char* DINO_DUCK_A[18];
+extern const char* DINO_DUCK_B[18];
 
 // ============================================================================
 // Theme data extern declarations

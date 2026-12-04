@@ -20,8 +20,8 @@ bool aabbCollide(const RectAABB& a, const RectAABB& b) {
 }
 
 RectAABB runnerBox() {
-    if (ducking && grounded) return { rX + 24.f, rY + 2.f, 84.f, 32.f };
-    return                          { rX + 44.f, rY + 2.f, 50.f, 62.f };
+    if (ducking && grounded) return { rX + 12.f, rY + 2.f, 50.f, 26.f };
+    return                          { rX + 20.f, rY + 2.f, 36.f, 50.f };
 }
 // Obstacles are narrower at the top (cones, bollards), so shrink the box a bit more
 RectAABB obstBox(const Obstacle& o) { return { o.x + 6.f, o.y, o.w - 12.f, o.h - 4.f }; }
@@ -77,29 +77,23 @@ void updateGame(float dt) {
     }
     if (blinkTimer > 0.f) blinkTimer -= dt / 60.f;
 
-    // Jump physics (holding DOWN in the air = fast fall)
-    if (jumpBuf > 0.f) jumpBuf -= dt;
+    // Single fixed jump physics (holding DOWN in the air = fast fall on PC)
     if (!grounded) {
         rVY -= GRAVITY * dt;
         if (ducking) rVY -= GRAVITY * 1.5f * dt;
         rY += rVY * dt;
         if (rY <= GROUND_Y) {
-            rY = GROUND_Y; rVY = 0.f; grounded = true; spawnDust(rX + 20.f, GROUND_Y, 5);
-            if (jumpBuf > 0.f) {                    // jump was pressed just before landing
-                rVY = JUMP_FORCE; grounded = false; playSnd(sndJump);
-                if (!jumpHeld) rVY *= 0.55f;        // key already released -> short hop
-                jumpBuf = 0.f;
-            }
+            rY = GROUND_Y; rVY = 0.f; grounded = true; spawnDust(rX + 28.f, GROUND_Y, 5);
         }
     }
 
     if (grounded) {                                   // dust puffs behind the feet while running
         static float dustAcc = 0.f;
         dustAcc += dt * (gameSpeed / BASE_SPEED);
-        if (dustAcc > 7.f) { dustAcc = 0.f; spawnDust(rX + 48.f, GROUND_Y, 1); }
+        if (dustAcc > 7.f) { dustAcc = 0.f; spawnDust(rX + 28.f, GROUND_Y, 1); }
     }
 
-    runAnim += 0.15f * (gameSpeed / BASE_SPEED) * dt;
+    runAnim += 0.24f * (gameSpeed / BASE_SPEED) * dt;
 
     scrollWorld(dt);
 

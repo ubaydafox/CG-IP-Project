@@ -114,214 +114,273 @@
 "use strict";
 
 // ---------------------------------------------------------------- config
-const W = 1000, H = 450, GROUND_Y = 110, PX = 4;
+const W = 1000, H = 450, GROUND_Y = 110, PX = 4, DINO_PX = 1.65;
 const BASE_SPEED = 4.2, MAX_SPEED = 9.5, SPEED_RAMP = 0.0025;
-const JUMP_FORCE = 12.5, GRAVITY = 0.55;
+const JUMP_FORCE = 13.0, GRAVITY = 0.62;
 const CYCLE = 150, DAY_END = 90, FADE = 4, NIGHT_END = 146;
 
-// ---------------------------------------------------------------- sprites
-const DINO_RUN_A = [
-  "................................................BB.........",
-  "...............................................BBBBB.......",
-  ".............................................BBBBBBBBBB....",
-  ".......BBBBB................................BBBBBBKBBBBB...",
-  "...BBBBBBBBBBB.............................BBBBBBBBBBBBBBB.",
-  "BBBBBBBBBBBBBBBBBBBBB....................BBBBBBBBBBBBBBBBB.",
-  "...BBBBBBBBBBBBBBBBBBB..................BBBBBBBBBBBBKKKKKK.",
-  "......BBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBYYYYYYYY..",
-  "........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY...",
-  "...........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY....",
-  "..............YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  ".................YYYYBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  "..................YYYYBBBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "....................YYYYBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "......................YYYBBBBBBBBBBBBBBBBBBBBB.............",
-  ".......................YYYYBBBBBBBBBBBBBBYBBBBBB..........",
-  "........................YYYBBBBBBBBBBBBBYYYBBBBBBB........",
-  ".........................YYYBBBBBBBBBBBYYYYBBBBBBBBBB.....",
-  "..........................YYYYBBBBBBBBYYYYYYBBB....BB.....",
-  "...........................YYYYBBBBBBBYYYBBYBBBB..BB......",
-  "............................YYYYYBBBBBYBBBB.BBBB..........",
-  "............................YYYYYYYBBBBBBBB....BBB........",
-  "...............................YYYBBBBBBBB......BBBB......",
-  "..............................YYYBBBBBBBBB........BB......",
-  "............................YYYYBBBBBBBBB........BB.......",
-  "............................YYYBBBBBBBBB..................",
-  "............................YYBB..BBBBBBB.................",
-  "...........................YYBB....BBBBBBB.................",
-  "..........................YYBB.......BBBBB.................",
-  ".........................YYBB.........BBBBB................",
-  "........................YYBB...........BBBBB...............",
-  "........................YYB.............BBBB...............",
-  ".........................YB..............BBB...............",
-  ".........................BB...............BBB..............",
-  ".........................BB...............BBBBB............",
-  ".........................BBBB..............BBBB............",
-  ".........................BBBBB............................."
-];
-
-const DINO_RUN_B = [
-  "................................................BB.........",
-  "...............................................BBBBB.......",
-  ".............................................BBBBBBBBBB....",
-  "....BBBBBB..................................BBBBBBKBBBBB...",
-  "..BBBBBBBBBB...............................BBBBBBBBBBBBBBB.",
-  "BBBBBBBBBBBBBBBBBBBBB....................BBBBBBBBBBBBBBBBB.",
-  "....BBBBBBBBBBBBBBBBBB..................BBBBBBBBBBBBKKKKKK.",
-  "......BBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBYYYYYYYY..",
-  "........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY...",
-  "...........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY....",
-  "..............YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  ".................YYYYBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  "..................YYYYBBBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "....................YYYYBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "......................YYYBBBBBBBBBBBBBBBBBBBBB.............",
-  ".......................YYYYBBBBBBBBBBBBBBYBBBBBB..........",
-  "........................YYYBBBBBBBBBBBBBYYYBBBBBBB........",
-  ".........................YYYBBBBBBBBBBBYYYYBBBBBBBBBB.....",
-  "..........................YYYYBBBBBBBBYYYYYYBBB....BB.....",
-  "...........................YYYYBBBBBBBYYYBBYBBBB..BB......",
-  "............................YYYYYBBBBBYBBBB.BBBB..........",
-  "............................YYYYYYYBBBBBBBB....BBB........",
-  "...............................YYYBBBBBBBB......BBBB......",
-  "..............................YYYBBBBBBBBB........BB......",
-  "............................YYYYBBBBBBBBB........BB.......",
-  "............................YYYBBBBBBBBB..................",
-  "............................YYBB..BBBBBBB..................",
-  "...........................YYBB....BBBBBBB.................",
-  "..........................YYBB......BBBBBB.................",
-  ".........................YYBB........BBBBBB................",
-  "........................YYBB..........BBBBB................",
-  ".......................YYBBB...........BBBB................",
-  "......................YYBB..............BBB................",
-  ".....................YYBB................BBB...............",
-  "....................YYBB.................BBBB..............",
-  "..........................................BBBBB............",
-  "..........................................BBBBBB..........."
+// ---------------------------------------------------------------- sprites (compact 40x34, shorter tail, 4-frame walk)
+const DINO_RUN = [
+  [
+    ".............................BB.........",
+    "............................BBBBB.......",
+    "..........................BBBBBBBBBB....",
+    ".........................BBBBBBKBBBBB...",
+    "........................BBBBBBBBBBBBBBB.",
+    "........................BBBBBBBBBBBBBBBB",
+    ".....BBBB..............BBBBBBBBBBBBKKKKK",
+    "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYYYY",
+    "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+    ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+    "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+    "............YYYBBBBBBBBBBBBBBBBBBY......",
+    ".............YYYBBBBBBBBBBBBBBBBB.......",
+    "..............YYYBBBBBBBBBBYBBBBBB......",
+    "...............YYYBBBBBBBBYYYBBBBBB.....",
+    "................YYYBBBBBBYYYYBBBBBBBB...",
+    ".................YYYBBBBYYYYYYBBB..BBB..",
+    "..................YYYBBBYYYYYBBBB...BB..",
+    "...................YYYYBBYYYBBBB........",
+    "....................YYYYYBBBBBBB........",
+    "......................YYYBBBBBBB........",
+    ".....................YYYYBBBBBBBB.......",
+    "....................YYBB..BBBBBB........",
+    "...................YYBB....BBBBBB.......",
+    "..................YYBB......BBBBB.......",
+    ".................YYBB........BBBB.......",
+    "................YYBB..........BBBB......",
+    "................YYB...........BBBB......",
+    ".................YB............BBB......",
+    "...............................BBB......",
+    "...............................BBBB.....",
+    "...............................BBBBBB..."
+  ],
+  [
+    "........................................",
+    ".............................BB.........",
+    "............................BBBBB.......",
+    "..........................BBBBBBBBBB....",
+    ".........................BBBBBBKBBBBB...",
+    "........................BBBBBBBBBBBBBBB.",
+    "........................BBBBBBBBBBBBBBBB",
+    ".....BBBB..............BBBBBBBBBBBBKKKKK",
+    "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYYYY",
+    "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+    ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+    "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+    "............YYYBBBBBBBBBBBBBBBBBBY......",
+    ".............YYYBBBBBBBBBBBBBBBBB.......",
+    "..............YYYBBBBBBBBBBYBBBBBB......",
+    "...............YYYBBBBBBBBYYYBBBBBB.....",
+    "................YYYBBBBBBYYYYBBBBBBBB...",
+    ".................YYYBBBBYYYYYYBBB..BBB..",
+    "..................YYYBBBYYYYYBBBB...BB..",
+    "...................YYYYBBYYYBBBB........",
+    "....................YYYYYBBBBBBB........",
+    "......................YYYBBBBBBB........",
+    ".....................YYBBBBBBBB.........",
+    "......................YYBBBBBBB.........",
+    "......................YYBBBBBB..........",
+    ".......................YYBBBBBB.........",
+    "........................BBBB.YYB........",
+    "........................BBBB..YYBB......",
+    "........................BBB...YYBB......",
+    "........................BBB.............",
+    "........................BBBB............",
+    "........................BBBBBB.........."
+  ],
+  [
+    ".............................BB.........",
+    "............................BBBBB.......",
+    "..........................BBBBBBBBBB....",
+    ".........................BBBBBBKBBBBB...",
+    "........................BBBBBBBBBBBBBBB.",
+    "........................BBBBBBBBBBBBBBBB",
+    ".....BBBB..............BBBBBBBBBBBBKKKKK",
+    "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYYYY",
+    "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+    ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+    "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+    "............YYYBBBBBBBBBBBBBBBBBBY......",
+    ".............YYYBBBBBBBBBBBBBBBBB.......",
+    "..............YYYBBBBBBBBBBYBBBBBB......",
+    "...............YYYBBBBBBBBYYYBBBBBB.....",
+    "................YYYBBBBBBYYYYBBBBBBBB...",
+    ".................YYYBBBBYYYYYYBBB..BBB..",
+    "..................YYYBBBYYYYYBBBB...BB..",
+    "...................YYYYBBYYYBBBB........",
+    "....................YYYYYBBBBBBB........",
+    "......................YYYBBBBBBB........",
+    ".....................YYYYBBBBBBBB.......",
+    "....................BBBB..YYBBBB........",
+    "...................BBBB....YYBBBB.......",
+    "..................BBBB......YYBBB.......",
+    ".................BBBB........YYBB.......",
+    "................BBBB..........YYBB......",
+    "................BBB...........YYBB......",
+    ".................BB............YYB......",
+    "...............................YYB......",
+    "...............................YYBB.....",
+    "...............................YYBBBB..."
+  ],
+  [
+    "........................................",
+    ".............................BB.........",
+    "............................BBBBB.......",
+    "..........................BBBBBBBBBB....",
+    ".........................BBBBBBKBBBBB...",
+    "........................BBBBBBBBBBBBBBB.",
+    "........................BBBBBBBBBBBBBBBB",
+    ".....BBBB..............BBBBBBBBBBBBKKKKK",
+    "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYYYY",
+    "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+    ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+    ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+    "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+    "............YYYBBBBBBBBBBBBBBBBBBY......",
+    ".............YYYBBBBBBBBBBBBBBBBB.......",
+    "..............YYYBBBBBBBBBBYBBBBBB......",
+    "...............YYYBBBBBBBBYYYBBBBBB.....",
+    "................YYYBBBBBBYYYYBBBBBBBB...",
+    ".................YYYBBBBYYYYYYBBB..BBB..",
+    "..................YYYBBBYYYYYBBBB...BB..",
+    "...................YYYYBBYYYBBBB........",
+    "....................YYYYYBBBBBBB........",
+    "......................YYYBBBBBBB........",
+    ".....................BBBBYYBBBB.........",
+    "......................BBBYYBBBB.........",
+    "......................BBYYBBBB..........",
+    ".......................YYBBBBBB.........",
+    ".......................YYBB..BBB........",
+    ".......................YYBB...BBBB......",
+    ".......................YYB....BBBB......",
+    ".......................YYB..............",
+    ".......................YYBB.............",
+    ".......................YYBBBB..........."
+  ]
 ];
 
 const DINO_JUMP = [
-  "................................................BB.........",
-  "...............................................BBBBB.......",
-  ".............................................BBBBBBBBBB....",
-  ".......BBBBB................................BBBBBBKBBBBB...",
-  "...BBBBBBBBBBB.............................BBBBBBBBBBBBBBB.",
-  "BBBBBBBBBBBBBBBBBBBBB....................BBBBBBBBBBBBBBBBB.",
-  "...BBBBBBBBBBBBBBBBBBB..................BBBBBBBBBBBBKKKKKK.",
-  "......BBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBYYYYYYYY..",
-  "........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY...",
-  "...........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY....",
-  "..............YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  ".................YYYYBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  "..................YYYYBBBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "....................YYYYBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "......................YYYBBBBBBBBBBBBBBBBBBBBB.............",
-  ".......................YYYYBBBBBBBBBBBBBBYBBBBBB..........",
-  "........................YYYBBBBBBBBBBBBBYYYBBBBBBB........",
-  ".........................YYYBBBBBBBBBBBYYYYBBBBBBBBBB.....",
-  "..........................YYYYBBBBBBBBYYYYYYBBB....BB.....",
-  "...........................YYYYBBBBBBBYYYBBYBBBB..BB......",
-  "............................YYYYYBBBBBYBBBB.BBBB..........",
-  "............................YYYYYYYBBBBBBBB....BBB........",
-  "...............................YYYBBBBBBBB......BBBB......",
-  "..............................YYYBBBBBBBBB........BB......",
-  "............................YYYYBBBBBBBBB........BB.......",
-  "............................YYYBBBBBBBBB..................",
-  "............................YYBB..BBBBBBB..................",
-  "...........................YYBB....BBBBBBB.................",
-  "..........................YYBB......BBBBB..................",
-  ".........................YYBB........BBBBB.................",
-  ".......................YYYYBB.........BBBB.................",
-  ".....................YYYYYBB...........BBB.................",
-  "...................YYYYYBB.............BBB.................",
-  "...........................................................",
-  "...........................................................",
-  "...........................................................",
-  "..........................................................."
+  ".............................BB.........",
+  "............................BBBBB.......",
+  "..........................BBBBBBBBBB....",
+  ".........................BBBBBBKBBBBB...",
+  "........................BBBBBBBBBBBBBBB.",
+  "........................BBBBBBBBBBBBBBBB",
+  ".....BBBB..............BBBBBBBBBBBBKKKKK",
+  "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYYYY",
+  "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+  ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+  ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+  ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+  "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+  "............YYYBBBBBBBBBBBBBBBBBBY......",
+  ".............YYYBBBBBBBBBBBBBBBBB.......",
+  "..............YYYBBBBBBBBBBYBBBBBB......",
+  "...............YYYBBBBBBBBYYYBBBBBB.....",
+  "................YYYBBBBBBYYYYBBBBBBBB...",
+  ".................YYYBBBBYYYYYYBBB..BBB..",
+  "..................YYYBBBYYYYYBBBB...BB..",
+  "...................YYYYBBYYYBBBB........",
+  "....................YYYYYBBBBBBB........",
+  "......................YYYBBBBBBB........",
+  ".....................YYYYBBBBBBBB.......",
+  "....................YYBB..BBBBBB........",
+  "...................YYBB....BBBBB........",
+  "..................YYBB......BBBB........",
+  ".................YYBB.......BBBB........",
+  "................YYBB........BBBB........",
+  "...............YYBB..........BBBBB......",
+  "........................................",
+  "........................................",
+  "........................................",
+  "........................................"
 ];
 
 const DINO_CRASH = [
-  "................................................BB.........",
-  "...............................................BBBBB.......",
-  ".............................................BBBBBBBBBB....",
-  ".......BBBBB................................BBBBBK.KBBBB...",
-  "...BBBBBBBBBBB.............................BBBBBB.K.BBBBBB.",
-  "BBBBBBBBBBBBBBBBBBBBB....................BBBBBBBBK.KBBBBBB.",
-  "...BBBBBBBBBBBBBBBBBBB..................BBBBBBBBBBBBKK..KK.",
-  "......BBBBBBBBBBBBBBBBBBBBBBBBBB...BBBBBBBBBBBBBBYYYKKKKYY..",
-  "........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY...",
-  "...........YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYYYY....",
-  "..............YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  ".................YYYYBBBBBBBBBBBBBBBBBBBBBBBBBYY..........",
-  "..................YYYYBBBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "....................YYYYBBBBBBBBBBBBBBBBBBBBBBY...........",
-  "......................YYYBBBBBBBBBBBBBBBBBBBBB.............",
-  ".......................YYYYBBBBBBBBBBBBBBYBBBBBB..........",
-  "........................YYYBBBBBBBBBBBBBYYYBBBBBBB........",
-  ".........................YYYBBBBBBBBBBBYYYYBBBBBBBBBB.....",
-  "..........................YYYYBBBBBBBBYYYYYYBBB....BB.....",
-  "...........................YYYYBBBBBBBYYYBBYBBBB..BB......",
-  "............................YYYYYBBBBBYBBBB.BBBB..........",
-  "............................YYYYYYYBBBBBBBB....BBB........",
-  "...............................YYYBBBBBBBB......BBBB......",
-  "..............................YYYBBBBBBBBB........BB......",
-  "............................YYYYBBBBBBBBB........BB.......",
-  "............................YYYBBBBBBBBB..................",
-  "............................YYBB..BBBBBBB.................",
-  "...........................YYBB....BBBBBBB.................",
-  "..........................YYBB.......BBBBB.................",
-  ".........................YYBB.........BBBBB................",
-  "........................YYBB...........BBBBB...............",
-  "........................YYB.............BBBB...............",
-  ".........................YB..............BBB...............",
-  ".........................BB...............BBB..............",
-  ".........................BB...............BBBBB............",
-  ".........................BBBB..............BBBB............",
-  ".........................BBBBB............................."
+  ".............................BB.........",
+  "............................BBBBB.......",
+  "..........................BBBBBBBBBB....",
+  ".........................BBBBBK.KBBBB...",
+  "........................BBBBBB.K.BBBBBB.",
+  "........................BBBBBBBK.KBBBBBB",
+  ".....BBBB..............BBBBBBBBBBBBKK..K",
+  "..BBBBBBBBBB........BBBBBBBBBBBBBBYYYKKK",
+  "...YYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+  ".....YYYYYBBBBBBBBBBBBBBBBBBBBBBBBYYYYYY",
+  ".......YYYYBBBBBBBBBBBBBBBBBBBBBBBYY....",
+  ".........YYYYBBBBBBBBBBBBBBBBBBBBYY.....",
+  "...........YYYBBBBBBBBBBBBBBBBBBBY......",
+  "............YYYBBBBBBBBBBBBBBBBBBY......",
+  ".............YYYBBBBBBBBBBBBBBBBB.......",
+  "..............YYYBBBBBBBBBBYBBBBBB......",
+  "...............YYYBBBBBBBBYYYBBBBBB.....",
+  "................YYYBBBBBBYYYYBBBBBBBB...",
+  ".................YYYBBBBYYYYYYBBB..BBB..",
+  "..................YYYBBBYYYYYBBBB...BB..",
+  "...................YYYYBBYYYBBBB........",
+  "....................YYYYYBBBBBBB........",
+  "......................YYYBBBBBBB........",
+  ".....................YYYYBBBBBBBB.......",
+  "....................YYBB..BBBBBB........",
+  "...................YYBB....BBBBB........",
+  "..................YYBB......BBBB........",
+  ".................YYBB.......BBBB........",
+  ".................YYB.........BBB........",
+  ".................YYB.........BBB........",
+  "..................BB.........BBB........",
+  "..................BB.........BBB........",
+  "..................BBBB.......BBBB.......",
+  "..................BBBBB......BBBBB......"
 ];
 
 const DINO_DUCK_A = [
-  "............................................................",
-  "............................................................",
-  "............................................................",
-  "...................................................BBBBB....",
-  ".................................................BBBBBBBB...",
-  "................................................BBBBBKBBBB..",
-  "BBBBBBBBBBBBBBBBBB.............................BBBBBBBBBBBB.",
-  ".BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKK..",
-  "..YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYY...",
-  "...YYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYBBBBBYYYYY....",
-  ".....YYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYBBBB.........",
-  ".......YYYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYBBB..BB.......",
-  "..........YYYYYYYYYYBBBBBBBBBBBBBBBBBBYYYYYYYBBB....BB......",
-  ".............YYYYYYYYYYBBBBBBBBBBBBBYYYBBYBBBB..............",
-  "................YYYYYYYYYYBBBBBBBBBYBBBB..BBBB..............",
-  "...................YYBB...BBBBBBBB........BBBB..............",
-  "..................YYBB.....BBBBBBB........BBBB..............",
-  "..................YYBB......BBBB............BB..............",
-  ".................YYBBB......................BBB............."
+  ".................................BBBBB....",
+  "...............................BBBBBBBB...",
+  "..............................BBBBBKBBBB..",
+  ".....BBBBBB..................BBBBBBBBBBBB.",
+  "..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKK.",
+  "..YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYY.",
+  "....YYYYYYBBBBBBBBBBBBBBBBBBBBYBBBBYYYYY..",
+  "......YYYYYYBBBBBBBBBBBBBBBBBBYYYBBBB.....",
+  "........YYYYYYYBBBBBBBBBBBBBYYYYYBBBBBB...",
+  "..........YYYYYYYYBBBBBBBBYYYYYYYBBB..BB..",
+  "............YYYYYYYYBBBBBYYYYYBBBB........",
+  "..............YYYYYYYBBBBYBBBBBBBB........",
+  "...............YYBB...BBBBBB..............",
+  "..............YYBB.....BBBBB..............",
+  ".............YYBB.......BBBB..............",
+  "..............YB........BBBB..............",
+  "........................BBBB..............",
+  "........................BBBBBB............"
 ];
 
 const DINO_DUCK_B = [
-  "............................................................",
-  "............................................................",
-  "............................................................",
-  "...................................................BBBBB....",
-  ".................................................BBBBBBBB...",
-  "................................................BBBBBKBBBB..",
-  "BBBBBBBBBBBBBBBBBB.............................BBBBBBBBBBBB.",
-  ".BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKK..",
-  "..YYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYY...",
-  "...YYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYBBBBBYYYYY....",
-  ".....YYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYBBBB.........",
-  ".......YYYYYYYYYBBBBBBBBBBBBBBBBBBBBBBBBBYYYYYBBB..BB.......",
-  "..........YYYYYYYYYYBBBBBBBBBBBBBBBBBBYYYYYYYBBB....BB......",
-  ".............YYYYYYYYYYBBBBBBBBBBBBBYYYBBYBBBB..............",
-  "................YYYYYYYYYYBBBBBBBBBYBBBB..BBBB..............",
-  "....................YYBB....BBBBBBB........BBBB.............",
-  "...................YYBB......BBBBBB.........BBBB............",
-  "....................YYBB......BBBB............BB............",
-  ".....................YYBBB....................BBB..........."
+  ".................................BBBBB....",
+  "...............................BBBBBBBB...",
+  "..............................BBBBBKBBBB..",
+  ".....BBBBBB..................BBBBBBBBBBBB.",
+  "..BBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBKKKKK.",
+  "..YYYYYBBBBBBBBBBBBBBBBBBBBBBBBBBBBBYYYYY.",
+  "....YYYYYYBBBBBBBBBBBBBBBBBBBBYBBBBYYYYY..",
+  "......YYYYYYBBBBBBBBBBBBBBBBBBYYYBBBB.....",
+  "........YYYYYYYBBBBBBBBBBBBBYYYYYBBBBBB...",
+  "..........YYYYYYYYBBBBBBBBYYYYYYYBBB..BB..",
+  "............YYYYYYYYBBBBBYYYYYBBBB........",
+  "..............YYYYYYYBBBBYBBBBBBBB........",
+  "...............BBBB...YYBBBB..............",
+  "..............BBBB.....YYBBB..............",
+  ".............BBBB.......YYBB..............",
+  "..............BB........YYBB..............",
+  "........................YYBB..............",
+  "........................YYBBBB............"
 ];
 
 const THEMES = [
@@ -415,8 +474,10 @@ function spawnDust(x, y, n) {
 function spawnObstacle() {
   const o = { x: W + 40, anim: 0, y: GROUND_Y };
   if (score > 150 && Math.random() < 0.25) {
-    Object.assign(o, Math.random() < 0.5 ? { type: "droneHigh", w: 54, h: 24, y: GROUND_Y + 50 }
-                                         : { type: "droneLow",  w: 54, h: 24, y: GROUND_Y + 20 });
+    // Mobile has no duck button, so only spawn jumpable low drones on touch devices
+    const highDrone = !isTouch && Math.random() < 0.5;
+    Object.assign(o, highDrone ? { type: "droneHigh", w: 54, h: 24, y: GROUND_Y + 38 }
+                               : { type: "droneLow",  w: 54, h: 24, y: GROUND_Y + 16 });
   } else {
     const t = (Math.random() * 4) | 0;
     Object.assign(o, [{ type: "cone", w: 26, h: 44 }, { type: "cone2", w: 54, h: 44 },
@@ -539,13 +600,26 @@ function drawDinoSprite(rows, x, y, pxSize, colBody, colBelly, colEye) {
       else if (ch === 'K') ctx.fillStyle = css(colEye);
       else if (ch === 'W') ctx.fillStyle = '#ffffff';
       else ctx.fillStyle = css(colBody);
-      ctx.fillRect(Math.round(x + c * pxSize), Math.round(H - (yy + pxSize)), pxSize, pxSize);
+      ctx.fillRect(x + c * pxSize, H - (yy + pxSize), pxSize + 0.35, pxSize + 0.35);
     }
   }
 }
 
+function drawShadow() {
+  const h = Math.max(0, rY - GROUND_Y);
+  const k = 1 - Math.min(h / 160, 1) * 0.65;
+  const duck = ducking && grounded;
+  const cx = rX + (duck ? 38 : 42);
+  ctx.fillStyle = `rgba(0,0,0,${(0.22 * k).toFixed(3)})`;
+  ctx.beginPath();
+  ctx.ellipse(cx, H - (GROUND_Y - 3), (duck ? 32 : 26) * k, 3.5 * k, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
 function renderRunner() {
-  const f = state === "start" ? 0 : ((runAnim | 0) % 2);
+  drawShadow();
+  const wf = state === "start" ? 0 : ((runAnim | 0) % 4);
+  const df = state === "start" ? 0 : ((runAnim | 0) % 2);
   const th = THEMES[currentTheme];
   let curBody = th.body, curBelly = th.belly, curEye = th.eye;
   if (nightF > 0.01) {
@@ -555,13 +629,13 @@ function renderRunner() {
     curEye   = lerp(th.eye, [0.95, 0.95, 0.95], nightF);
   }
   if (state === "over") {
-    drawDinoSprite(DINO_CRASH, rX, rY, 2, curBody, curBelly, curEye);
+    drawDinoSprite(DINO_CRASH, rX - 8, rY, DINO_PX, curBody, curBelly, curEye);
   } else if (ducking && grounded) {
-    drawDinoSprite(f ? DINO_DUCK_B : DINO_DUCK_A, rX, rY, 2, curBody, curBelly, curEye);
+    drawDinoSprite(df ? DINO_DUCK_B : DINO_DUCK_A, rX, rY, DINO_PX, curBody, curBelly, curEye);
   } else if (!grounded) {
-    drawDinoSprite(DINO_JUMP, rX, rY, 2, curBody, curBelly, curEye);
+    drawDinoSprite(DINO_JUMP, rX, rY, DINO_PX, curBody, curBelly, curEye);
   } else {
-    drawDinoSprite(f ? DINO_RUN_B : DINO_RUN_A, rX, rY, 2, curBody, curBelly, curEye);
+    drawDinoSprite(DINO_RUN[wf], rX, rY, DINO_PX, curBody, curBelly, curEye);
   }
 }
 
@@ -606,8 +680,8 @@ function renderObstacles() {
 
 function renderParticles() { for (const p of particles) { fill(tone01(p.life * 0.8)); rect(p.x, p.y, p.size, p.size); } }
 
-const runnerBox = () => (ducking && grounded) ? { x: rX + 16, y: rY, w: 78, h: 36 } : { x: rX + 38, y: rY, w: 48, h: 68 };
-const obstBox = o => ({ x: o.x + 4, y: o.y, w: o.w - 8, h: o.h - 2 });
+const runnerBox = () => (ducking && grounded) ? { x: rX + 12, y: rY + 2, w: 50, h: 26 } : { x: rX + 20, y: rY + 2, w: 36, h: 50 };
+const obstBox = o => ({ x: o.x + 6, y: o.y, w: o.w - 12, h: o.h - 4 });
 
 function renderHitboxes() {
   if (!showHB) return;
@@ -671,7 +745,7 @@ function renderHUD() {
     drawPanel(mid, 246, 560, 190);
     fill(inkCol);       text("CHRONO RUN : DN DASH", mid, 306, 30, "center", "Georgia, serif");
     fill(tone01(0.8));  text(isTouch ? "Tap to start" : "Press SPACE to start", mid, 272, 18, "center");
-    fill(tone01(0.6));  text("Jump over cones, barriers & bollards  -  Duck under high drones", mid, 246, 13, "center");
+    fill(tone01(0.6));  text(isTouch ? "Tap anywhere or JUMP to clear obstacles" : "Jump over cones, barriers & bollards  -  Duck under high drones", mid, 246, 13, "center");
     fill(THEMES[currentTheme].body);
     text((isTouch ? "Dino Color (tap swatch): " : "Dino Color [T / 1-5 / Click]: ") + THEMES[currentTheme].name, mid, 200, 15, "center");
     drawThemeSwatches(SWATCH_Y_START);
@@ -699,7 +773,7 @@ function renderHUD() {
   }
 }
 
-// ---------------------------------------------------------------- on-screen touch buttons (screen space)
+// ---------------------------------------------------------------- on-screen touch buttons (screen space, jump only on mobile)
 let buttons = {};
 function layoutButtons() {
   const m = Math.min(cv.width, cv.height);
@@ -708,7 +782,6 @@ function layoutButtons() {
   const by = cv.height - r - pad;
   const s = Math.max(20 * dpr, r * 0.45);
   buttons = {
-    duck:  { x: pad + r,             y: by, r, label: "DUCK" },
     jump:  { x: cv.width - pad - r,  y: by, r, label: "JUMP" },
     lb:    { x: cv.width / 2 - s * 3.8, y: pad + s, r: s, label: "TOP" },
     pause: { x: cv.width / 2 - s * 1.4, y: pad + s, r: s, label: state === "paused" ? ">" : "II" },
@@ -720,8 +793,8 @@ function renderButtons() {
   if (!isTouch) return;
   layoutButtons();
   for (const k in buttons) {
-    if ((k === "duck" || k === "jump") && state !== "playing") continue;
-    const b = buttons[k], active = (k === "duck" && ducking) || (k === "jump" && !grounded);
+    if (k === "jump" && state !== "playing") continue;
+    const b = buttons[k], active = (k === "jump" && !grounded);
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
     const ic = tone01(active ? 0.30 : 0.12);
     ctx.fillStyle = css(ic); ctx.fill();
@@ -789,11 +862,11 @@ function update(dt) {
 
   if (!grounded) {
     rVY -= GRAVITY * dt;
-    if (ducking) rVY -= GRAVITY * 1.5 * dt;   // fast fall
+    if (ducking) rVY -= GRAVITY * 1.5 * dt;   // fast fall (PC only)
     rY += rVY * dt;
-    if (rY <= GROUND_Y) { rY = GROUND_Y; rVY = 0; grounded = true; spawnDust(rX + 20, GROUND_Y, 5); }
+    if (rY <= GROUND_Y) { rY = GROUND_Y; rVY = 0; grounded = true; spawnDust(rX + 28, GROUND_Y, 5); }
   }
-  runAnim += 0.15 * (gameSpeed / BASE_SPEED) * dt;
+  runAnim += 0.24 * (gameSpeed / BASE_SPEED) * dt;
   scrollWorld(dt);
 
   spawnAcc += gameSpeed * dt;
@@ -956,8 +1029,8 @@ function doJump() {
   if (state === "paused") { state = "playing"; return; }
   if (state === "playing" && grounded) { rVY = JUMP_FORCE; grounded = false; sfx.jump(); }
 }
-function releaseJump() { if (!grounded && rVY > 4) rVY *= 0.55; }
-function startDuck() { if (state !== "playing" || modalOpen) return; if (!ducking && grounded) sfx.duck(); ducking = true; }
+function releaseJump() { /* Single fixed jump height — no variable/long jump */ }
+function startDuck() { if (state !== "playing" || modalOpen || isTouch) return; if (!ducking && grounded) sfx.duck(); ducking = true; }
 function togglePause() { if (modalOpen) return; if (state === "playing") state = "paused"; else if (state === "paused") state = "playing"; }
 function toggleSound() { soundOn = !soundOn; localStorage.setItem("cr_sound", soundOn ? "1" : "0"); ensureAudio(); }
 
@@ -988,8 +1061,8 @@ addEventListener("keyup", e => {
   if (e.key === "ArrowDown") ducking = false;
 });
 
-// Touch: JUMP button / tap anywhere = jump, hold DUCK = duck
-let duckTouch = null, jumpTouch = null;
+// Touch: JUMP button / tap anywhere = single jump (duck is PC/laptop only)
+let jumpTouch = null;
 function tryFullscreenLandscape() {
   const el = document.documentElement;
   if (!document.fullscreenElement && el.requestFullscreen) {
@@ -1009,7 +1082,6 @@ cv.addEventListener("touchstart", e => {
     if (hit(buttons.skin,  x, y)) { cycleTheme(); continue; }
     const sw = hitThemeSwatch(t.clientX, t.clientY);
     if (sw >= 0) { setTheme(sw); continue; }
-    if (state === "playing" && hit(buttons.duck, x, y)) { duckTouch = t.identifier; startDuck(); continue; }
     if (state === "start") tryFullscreenLandscape();
     jumpTouch = t.identifier; doJump();
   }
@@ -1017,8 +1089,7 @@ cv.addEventListener("touchstart", e => {
 function touchEnd(e) {
   e.preventDefault();
   for (const t of e.changedTouches) {
-    if (t.identifier === duckTouch) { duckTouch = null; ducking = false; }
-    if (t.identifier === jumpTouch) { jumpTouch = null; releaseJump(); }
+    if (t.identifier === jumpTouch) { jumpTouch = null; }
   }
 }
 cv.addEventListener("touchend", touchEnd, { passive: false });
