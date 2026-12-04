@@ -8,7 +8,7 @@ const int   WIN_H    = 450;
 const float GROUND_Y = 110.0f;
 const float rX       = 100.0f;   // runner's fixed X position
 const int   FRAME_MS = 16;       // ~60 FPS timer
-const float DINO_PX  = 1.65f;    // compact pixel size for dinosaur (34*1.65 ≈ 56px tall)
+const float DINO_PX  = 2.6f;     // chunky pixel size for cute 20x22 T-Rex (~57px tall)
 
 // Speed (pixels per 60fps-frame). Brisk ramp, playable top speed.
 const float BASE_SPEED = 4.2f;

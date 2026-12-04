@@ -134,8 +134,8 @@ static void drawShadow() {
     float h = rY - GROUND_Y; if (h < 0.f) h = 0.f;
     float k = 1.f - std::min(h / 160.f, 1.f) * 0.65f;
     bool  duck = ducking && grounded;
-    float cx = rX + (duck ? 38.f : 42.f);
-    float rx = (duck ? 32.f : 26.f) * k, ry = 3.5f * k;
+    float cx = rX + (duck ? 34.f : 26.f);
+    float rx = (duck ? 28.f : 22.f) * k, ry = 3.5f * k;
     glColor4f(0.f, 0.f, 0.f, 0.22f * k);
     glBegin(GL_TRIANGLE_FAN);
     glVertex2f(cx, GROUND_Y - 3.f);
@@ -150,16 +150,17 @@ void renderRunner() {
     drawShadow();
     int walkFrame = ((int)runAnim) % 4;
     int duckFrame = ((int)runAnim) % 2;
-    if (gState == STATE_START) { walkFrame = 0; duckFrame = 0; }
 
-    if (gState == STATE_GAME_OVER) {
-        drawDinoSprite(DINO_CRASH, 34, rX - 10.f, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
+    if (gState == STATE_START) {
+        drawDinoSprite(DINO_STAND, 22, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
+    } else if (gState == STATE_GAME_OVER) {
+        drawDinoSprite(DINO_CRASH, 22, rX - 6.f, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
     } else if (ducking && grounded) {
-        drawDinoSprite(duckFrame ? DINO_DUCK_B : DINO_DUCK_A, 18, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
+        drawDinoSprite(duckFrame ? DINO_DUCK_B : DINO_DUCK_A, 13, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
     } else if (!grounded) {
-        drawDinoSprite(DINO_JUMP, 34, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
+        drawDinoSprite(DINO_JUMP, 22, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
     } else {
-        drawDinoSprite(DINO_RUN[walkFrame], 34, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
+        drawDinoSprite(DINO_RUN[walkFrame], 22, rX, rY, DINO_PX, curBodyCol, curBellyCol, curEyeCol);
     }
 }
 

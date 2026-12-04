@@ -20,8 +20,8 @@ bool aabbCollide(const RectAABB& a, const RectAABB& b) {
 }
 
 RectAABB runnerBox() {
-    if (ducking && grounded) return { rX + 12.f, rY + 2.f, 50.f, 26.f };
-    return                          { rX + 20.f, rY + 2.f, 36.f, 50.f };
+    if (ducking && grounded) return { rX + 8.f, rY + 2.f, 52.f, 28.f };
+    return                          { rX + 8.f, rY + 2.f, 36.f, 52.f };
 }
 // Obstacles are narrower at the top (cones, bollards), so shrink the box a bit more
 RectAABB obstBox(const Obstacle& o) { return { o.x + 6.f, o.y, o.w - 12.f, o.h - 4.f }; }
@@ -83,14 +83,14 @@ void updateGame(float dt) {
         if (ducking) rVY -= GRAVITY * 1.5f * dt;
         rY += rVY * dt;
         if (rY <= GROUND_Y) {
-            rY = GROUND_Y; rVY = 0.f; grounded = true; spawnDust(rX + 28.f, GROUND_Y, 5);
+            rY = GROUND_Y; rVY = 0.f; grounded = true; spawnDust(rX + 16.f, GROUND_Y, 5);
         }
     }
 
     if (grounded) {                                   // dust puffs behind the feet while running
         static float dustAcc = 0.f;
         dustAcc += dt * (gameSpeed / BASE_SPEED);
-        if (dustAcc > 7.f) { dustAcc = 0.f; spawnDust(rX + 28.f, GROUND_Y, 1); }
+        if (dustAcc > 7.f) { dustAcc = 0.f; spawnDust(rX + 16.f, GROUND_Y, 1); }
     }
 
     runAnim += 0.24f * (gameSpeed / BASE_SPEED) * dt;
