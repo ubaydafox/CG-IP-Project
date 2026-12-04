@@ -10,10 +10,10 @@ const float rX       = 100.0f;   // runner's fixed X position
 const int   FRAME_MS = 16;       // ~60 FPS timer
 const float DINO_PX  = 2.0f;     // pixel size for dinosaur (37x2 = 74px tall)
 
-// Speed (pixels per 60fps-frame). Calm start, gentle ramp.
-const float BASE_SPEED = 4.0f;
-const float MAX_SPEED  = 8.0f;
-const float SPEED_RAMP = 0.0008f; // speed = BASE + score * RAMP (max at 5000 pts)
+// Speed (pixels per 60fps-frame). Brisk ramp, playable top speed.
+const float BASE_SPEED = 4.2f;
+const float MAX_SPEED  = 9.5f;
+const float SPEED_RAMP = 0.0025f; // speed = BASE + score * RAMP (max around ~2120 pts)
 
 // Jump physics (floaty and forgiving)
 const float JUMP_FORCE = 12.5f;
