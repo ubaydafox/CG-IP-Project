@@ -12,7 +12,7 @@
 
 | Name               | Student ID  | Responsibility                                          |
 | :----------------- | :---------- | :------------------------------------------------------ |
-| Nahdiul Islam Rony | 231-115-069 | Rendering, day-night cycle, parallax, sprite animation  |
+| Nahidul Islam Rony | 231-115-069 | Rendering, day-night cycle, parallax, sprite animation  |
 | Abu Ubayda         | 231-115-080 | Physics, collision detection, scoring, HUD, game states |
 
 ---
