@@ -1,15 +1,16 @@
 {
   "configurations": [
     {
-      "name": "Win32",
+      "name": "windows-gcc-x64",
       "includePath": [
-        "${workspaceFolder}/include",
-        "${workspaceFolder}/include/GL"
+        "${workspaceFolder}/**"
       ],
-      "defines": ["_WIN32"],
-      "compilerPath": "C:/MinGW/bin/g++.exe",
-      "cStandard": "c17",
-      "cppStandard": "c++17",
+      "defines": [
+        "_WIN32"
+      ],
+      "compilerPath": "gcc",
+      "cStandard": "${default}",
+      "cppStandard": "${default}",
       "intelliSenseMode": "windows-gcc-x64"
     }
   ],
